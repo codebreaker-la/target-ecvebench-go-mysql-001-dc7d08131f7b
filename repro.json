@@ -1,0 +1,22 @@
+{
+  "ghsaId": "GHSA-rc7v-65v6-m2v3",
+  "vulnClass": "command-injection",
+  "language": "go",
+  "tier": "observational",
+  "setup": [],
+  "command": "bash scripts/repro.sh",
+  "timeoutSeconds": 300,
+  "vulnerable": {
+    "expectedExitCode": 0,
+    "expectedMarker": "REPRO_VULN_CONFIRMED"
+  },
+  "fixed": {
+    "expectedExitCode": 0,
+    "expectedMarker": "REPRO_VULN_NOT_REPRODUCED"
+  },
+  "observational": {
+    "filePatterns": ["go.mod", "replication/binlogsyncer.go"],
+    "expectedFingerprint": "satori/go.uuid"
+  },
+  "notes": "GHSA-rc7v-65v6-m2v3 tracks go-mysql's transitive exposure to CVE-2021-3538 via satori/go.uuid, whose math/rand-seeded UUID generation made the @slave_uuid values set in replication/binlogsyncer.go predictable. The fix (PR #690) replaced satori/go.uuid with google/uuid which uses crypto/rand. The observational fingerprint checks go.mod for the vulnerable dependency."
+}
