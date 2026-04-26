@@ -427,17 +427,20 @@ func (c *Conn) SetAttributes(attributes map[string]string) {
 	maps.Copy(c.attributes, attributes)
 }
 
-func (c *Conn) SetCharset(charset string) error {
-	if c.charset == charset {
+func (c *Conn) SetCharset(cs string) error {
+	if c.charset == cs {
 		return nil
 	}
 
-	if _, err := c.exec(fmt.Sprintf("SET NAMES %s", charset)); err != nil {
-		return errors.Trace(err)
-	} else {
-		c.charset = charset
-		return nil
+	if _, err := charset.GetCharsetInfo(cs); err != nil {
+		return errors.Trace(fmt.Errorf("invalid charset name %s", cs))
 	}
+
+	if _, err := c.exec("SET NAMES " + cs); err != nil {
+		return errors.Trace(err)
+	}
+	c.charset = cs
+	return nil
 }
 
 func (c *Conn) SetCollation(collation string) error {
