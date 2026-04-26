@@ -1,0 +1,22 @@
+{
+  "ghsaId": "GHSA-rc7v-65v6-m2v3",
+  "vulnClass": "sql-injection",
+  "language": "go",
+  "tier": "observational",
+  "setup": [],
+  "command": "bash scripts/repro.sh",
+  "timeoutSeconds": 60,
+  "vulnerable": {
+    "expectedExitCode": 0,
+    "expectedMarker": "REPRO_VULN_CONFIRMED"
+  },
+  "fixed": {
+    "expectedExitCode": 0,
+    "expectedMarker": "REPRO_VULN_NOT_REPRODUCED"
+  },
+  "observational": {
+    "filePatterns": ["client/conn.go"],
+    "expectedFingerprint": "fmt.Sprintf(\"SET NAMES %s\", charset)"
+  },
+  "notes": "The SetCharset function in client/conn.go constructs SQL via fmt.Sprintf(\"SET NAMES %s\", charset) and passes it to c.exec(), allowing arbitrary SQL injection through the charset parameter. A malicious caller can supply a value like 'utf8; DROP TABLE users--' to execute arbitrary SQL. The fix would validate charset against an allowlist or use parameterized queries."
+}
